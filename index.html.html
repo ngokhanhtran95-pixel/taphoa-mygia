@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2E5E4E">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Salem Store">
+    <title>Tạp Hóa Mỹ Gia / Salem Store - Mini App</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        forest: {
+                            50: '#f2f7f5',
+                            100: '#dfece7',
+                            200: '#c0dad0',
+                            500: '#3f7e69',
+                            600: '#2E5E4E',
+                            700: '#254c3f',
+                            800: '#1d3c32',
+                            900: '#162d26',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            -webkit-tap-highlight-color: transparent;
+            background-color: #f4f7f5;
+        }
+        /* Ẩn thanh cuộn ngang cho danh mục */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Hiệu ứng trượt lên cho modal */
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0.6; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+    </style>
+</head>
+<body class="font-sans text-slate-800 antialiased pb-28">
+
+    <!-- ==================== HEADER CỐ ĐỊNH ==================== -->
+    <header class="sticky top-0 z-30 bg-forest-600 text-white shadow-md">
+        <div class="max-w-lg mx-auto px-4 pt-3 pb-3">
+            <div class="flex items-center justify-between gap-2">
+                <!-- Thương hiệu -->
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <div class="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center shrink-0 border border-white/20">
+                        <i data-lucide="shopping-basket" class="w-5 h-5 text-white"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-extrabold text-base leading-tight truncate">Tạp Hóa Mỹ Gia</h1>
+                        <p class="text-xs text-forest-100 font-medium truncate">Salem Store • Nha Trang</p>
+                    </div>
+                </div>
+
+                <!-- Chuyển ngôn ngữ & Nút chia sẻ -->
+                <div class="flex items-center gap-1.5 shrink-0">
+                    <div class="flex bg-forest-800/70 p-0.5 rounded-xl border border-white/10">
+                        <button onclick="setLanguage('vi')" id="lang-vi" class="px-2 py-1 rounded-lg text-xs font-bold transition bg-white text-forest-800">VI</button>
+                        <button onclick="setLanguage('ru')" id="lang-ru" class="px-2 py-1 rounded-lg text-xs font-bold transition text-forest-100">RU</button>
+                        <button onclick="setLanguage('en')" id="lang-en" class="px-2 py-1 rounded-lg text-xs font-bold transition text-forest-100">EN</button>
+                    </div>
+                    <button onclick="openShareModal()" class="p-2 bg-white/15 hover:bg-white/25 rounded-xl border border-white/20 transition" title="Chia sẻ Mini App">
+                        <i data-lucide="share-2" class="w-4 h-4 text-white"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Banner giao hàng ngắn gọn -->
+            <div class="mt-2.5 flex items-center justify-between bg-forest-700/80 px-3 py-1.5 rounded-xl text-[11px] font-medium text-forest-50">
+                <span class="flex items-center gap-1.5 truncate">
+                    <i data-lucide="truck" class="w-3.5 h-3.5 shrink-0 text-emerald-300"></i>
+                    <span id="i18n-delivery-banner">Giao tận nơi KĐT Mỹ Gia • Hotline: 0905 746 532</span>
+                </span>
+                <button onclick="openShareModal()" class="ml-2 underline text-emerald-200 font-semibold shrink-0" id="i18n-share-short">Chia sẻ</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== NỘI DUNG CHÍNH ==================== -->
+    <main class="max-w-lg mx-auto px-4 pt-4">
+
+        <!-- Thanh tìm kiếm -->
+        <div class="relative mb-3">
+            <i data-lucide="search" class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+            <input 
+                type="text" 
+                id="search-input" 
+                oninput="renderProducts()"
+                placeholder="Tìm kiếm sản phẩm..." 
+                class="w-full pl-11 pr-10 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-medium shadow-xs focus:outline-none focus:ring-2 focus:ring-forest-500 transition"
+            >
+            <button onclick="clearSearch()" id="btn-clear-search" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 p-1">
+                <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+        </div>
+
+        <!-- Thanh lọc danh mục -->
+        <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+            <!-- Render bằng JS -->
+        </div>
+
+        <!-- Lưới sản phẩm -->
+        <div id="product-grid" class="grid grid-cols-2 gap-3">
+            <!-- Render bằng JS -->
+        </div>
+
+        <!-- Chân trang nhỏ -->
+        <footer class="mt-8 mb-4 text-center text-xs text-slate-400 space-y-1">
+            <p class="font-semibold text-slate-500">Tạp Hóa Mỹ Gia / Salem Store</p>
+            <p id="i18n-footer-note">Khu đô thị Mỹ Gia, Nha Trang • Hotline: 0905 746 532</p>
+        </footer>
+    </main>
+
+    <!-- ==================== GIỎ HÀNG TRƯỢT (FLOATING CART BAR) ==================== -->
+    <div id="floating-cart-bar" class="fixed bottom-0 left-0 right-0 z-40 px-4 pb-4 pt-2 pointer-events-none hidden">
+        <div class="max-w-lg mx-auto pointer-events-auto">
+            <button 
+                onclick="openCheckoutModal()"
+                class="w-full bg-forest-600 hover:bg-forest-700 active:scale-[0.99] text-white p-3.5 rounded-2xl shadow-xl border border-forest-500/40 flex items-center justify-between transition"
+            >
+                <div class="flex items-center gap-3">
+                    <div class="relative bg-white/20 p-2 rounded-xl">
+                        <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                        <span id="cart-bar-count" class="absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-900 text-[11px] font-extrabold w-5 h-5 rounded-full flex items-center justify-center shadow-xs">0</span>
+                    </div>
+                    <div class="text-left">
+                        <p class="text-[11px] text-forest-100 font-medium" id="i18n-cart-label">Xem giỏ hàng & Đặt giao</p>
+                        <p id="cart-bar-total" class="text-base font-extrabold leading-tight">0đ</p>
+                    </div>
+                </div>
+                <span class="bg-white text-forest-700 font-bold text-xs px-3.5 py-2 rounded-xl flex items-center gap-1 shadow-xs">
+                    <span id="i18n-checkout-btn">Đặt hàng</span>
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </span>
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL ĐẶT HÀNG & THANH TOÁN ==================== -->
+    <div id="checkout-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden flex items-end sm:items-center justify-center">
+        <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[92vh] flex flex-col overflow-hidden animate-slide-up shadow-2xl">
+            <!-- Header modal -->
+            <div class="px-5 py-4 bg-forest-600 text-white flex items-center justify-between shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                    <h2 class="font-bold text-lg" id="i18n-modal-title">Giỏ hàng & Thanh toán</h2>
+                </div>
+                <button onclick="closeCheckoutModal()" class="p-1.5 bg-white/15 hover:bg-white/25 rounded-xl transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Nội dung cuộn -->
+            <div class="overflow-y-auto p-4 space-y-4 flex-1 bg-slate-50">
+                <!-- Danh sách món đã chọn -->
+                <div class="bg-white rounded-2xl p-3.5 border border-slate-200 shadow-xs">
+                    <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
+                        <span class="font-bold text-sm text-slate-700" id="i18n-order-items">Sản phẩm đã chọn</span>
+                        <button onclick="clearCart()" class="text-xs font-semibold text-red-500 hover:text-red-600" id="i18n-clear-cart">Xóa hết</button>
+                    </div>
+                    <div id="modal-cart-items" class="divide-y divide-slate-100 space-y-2">
+                        <!-- Render bằng JS -->
+                    </div>
+                    <div class="pt-3 mt-2 border-t border-dashed border-slate-200 flex items-center justify-between">
+                        <span class="font-bold text-slate-700" id="i18n-total-label">Tổng cộng:</span>
+                        <span id="modal-cart-total" class="font-extrabold text-xl text-forest-700">0đ</span>
+                    </div>
+                </div>
+
+                <!-- Thông tin giao hàng -->
+                <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-xs space-y-3">
+                    <h3 class="font-bold text-sm text-forest-700 flex items-center gap-1.5">
+                        <i data-lucide="map-pin" class="w-4 h-4"></i>
+                        <span id="i18n-delivery-info">Thông tin giao hàng</span>
+                    </h3>
+                    
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" id="i18n-label-name">Tên khách hàng *</label>
+                        <input type="text" id="cust-name" placeholder="Nguyễn Văn A / Anna" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" id="i18n-label-phone">Số điện thoại *</label>
+                        <input type="tel" id="cust-phone" placeholder="0905 xxx xxx" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" id="i18n-label-address">Địa chỉ giao (Gói / Lô nhà tại KĐT Mỹ Gia) *</label>
+                        <input type="text" id="cust-address" placeholder="Gói 2, Lô LK..., KĐT Mỹ Gia" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-500 focus:bg-white">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1" id="i18n-label-note">Ghi chú giao hàng</label>
+                        <input type="text" id="cust-note" placeholder="Giao giờ hành chính, gọi trước khi tới..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-forest-500 focus:bg-white">
+                    </div>
+                </div>
+
+                <!-- Thông tin chuyển khoản VietQR -->
+                <div class="bg-forest-50 rounded-2xl p-4 border border-forest-200 space-y-3">
+                    <h3 class="font-bold text-sm text-forest-800 flex items-center gap-1.5">
+                        <i data-lucide="qr-code" class="w-4 h-4"></i>
+                        <span id="i18n-payment-title">Thanh toán chuyển khoản (VietQR)</span>
+                    </h3>
+                    <div class="bg-white rounded-xl p-3 flex items-center gap-3 border border-forest-100">
+                        <img 
+                            id="vietqr-img" 
+                            src="https://img.vietqr.io/image/VCB-1014399712-compact2.png?amount=0&addInfo=SALEM%20STORE&accountName=NGO%20NGOC%20KHANH%20TRAN" 
+                            alt="VietQR Vietcombank" 
+                            class="w-24 h-24 rounded-lg border border-slate-200 object-contain shrink-0 bg-white"
+                            onerror="this.src='https://placehold.co/200x200/2E5E4E/FFFFFF?text=VietQR+VCB'"
+                        >
+                        <div class="text-xs space-y-1 min-w-0 flex-1">
+                            <p class="font-bold text-forest-800">VIETCOMBANK</p>
+                            <p class="text-slate-600">STK: <strong class="text-slate-900 text-sm tracking-wide">1014399712</strong></p>
+                            <p class="text-slate-600 truncate">CTK: <strong class="text-slate-900">NGO NGOC KHANH TRAN</strong></p>
+                            <button onclick="copyText('1014399712', 'stk')" class="mt-1 inline-flex items-center gap-1 bg-forest-100 hover:bg-forest-200 text-forest-800 font-semibold px-2.5 py-1 rounded-lg transition">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span id="i18n-copy-stk">Copy STK</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh nút gửi đơn cố định dưới đáy modal -->
+            <div class="p-4 bg-white border-t border-slate-200 space-y-2 shrink-0">
+                <div class="grid grid-cols-2 gap-2">
+                    <button onclick="sendOrder('zalo')" class="py-3 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="message-circle" class="w-4 h-4"></i>
+                        <span id="i18n-send-zalo">Gửi Zalo</span>
+                    </button>
+                    <button onclick="sendOrder('telegram')" class="py-3 bg-sky-500 hover:bg-sky-600 active:scale-[0.98] text-white font-bold text-sm rounded-xl flex items-center justify-center gap-1.5 shadow-sm transition">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span id="i18n-send-tele">Gửi Telegram</span>
+                    </button>
+                </div>
+                <button onclick="sendOrder('copy')" class="w-full py-2.5 bg-forest-600 hover:bg-forest-700 text-white font-semibold text-sm rounded-xl flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="clipboard-copy" class="w-4 h-4"></i>
+                    <span id="i18n-copy-order">Sao chép nội dung đơn hàng</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== MODAL CHIA SẺ MINI APP ==================== -->
+    <div id="share-modal" class="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full overflow-hidden shadow-2xl">
+            <div class="bg-forest-600 text-white px-5 py-4 flex items-center justify-between">
+                <h3 class="font-bold text-base flex items-center gap-2">
+                    <i data-lucide="share-2" class="w-4 h-4"></i>
+                    <span id="i18n-share-title">Chia sẻ Mini App</span>
+                </h3>
+                <button onclick="closeShareModal()" class="p-1 bg-white/15 rounded-lg">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="p-4 space-y-3">
+                <p class="text-xs text-slate-600" id="i18n-share-desc">Copy nhanh mẫu tin nhắn song ngữ dưới đây để gửi vào nhóm Zalo / Telegram cư dân Mỹ Gia:</p>
+                <textarea id="share-message-box" rows="6" readonly class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs text-slate-700 leading-relaxed focus:outline-none"></textarea>
+                <button onclick="copyShareMessage()" class="w-full py-3 bg-forest-600 hover:bg-forest-700 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span id="i18n-copy-share">Copy mẫu tin nhắn & Link</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ==================== TOAST THÔNG BÁO ==================== -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-[60] bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 hidden">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-400"></i>
+        <span id="toast-text">OK</span>
+    </div>
+
+    <!-- ==================== SCRIPT XỬ LÝ ==================== -->
+    <script>
+        // Từ điển đa ngôn ngữ (VI / RU / EN)
+        const I18N = {
+            vi: {
+                deliveryBanner: 'Giao tận nơi KĐT Mỹ Gia • Hotline: 0905 746 532',
+                shareShort: 'Chia sẻ',
+                searchPlaceholder: 'Tìm kiếm sản phẩm (bơ, phô mai, kiều mạch...)',
+                catAll: 'Tất cả',
+                catCold: 'Đồ mát / Đông lạnh',
+                catDry: 'Thực phẩm Nga & Đồ khô',
+                catDrink: 'Đồ uống & Thiết yếu',
+                cartLabel: 'Xem giỏ hàng & Đặt giao',
+                checkoutBtn: 'Đặt hàng',
+                modalTitle: 'Giỏ hàng & Thanh toán',
+                orderItems: 'Sản phẩm đã chọn',
+                clearCart: 'Xóa hết',
+                totalLabel: 'Tổng cộng:',
+                deliveryInfo: 'Thông tin giao hàng',
+                labelName: 'Tên khách hàng *',
+                labelPhone: 'Số điện thoại *',
+                labelAddress: 'Địa chỉ giao (Gói / Lô nhà tại KĐT Mỹ Gia) *',
+                labelNote: 'Ghi chú giao hàng',
+                paymentTitle: 'Thanh toán chuyển khoản (VietQR)',
+                copyStk: 'Copy STK',
+                sendZalo: 'Gửi Zalo',
+                sendTele: 'Gửi Telegram',
+                copyOrder: 'Sao chép nội dung đơn hàng',
+                shareTitle: 'Chia sẻ Mini App',
+                shareDesc: 'Copy nhanh mẫu tin nhắn dưới đây để gửi vào nhóm Zalo / Telegram cư dân Mỹ Gia:',
+                copyShare: 'Copy mẫu tin nhắn & Link',
+                addBtn: 'Thêm',
+                emptySearch: 'Không tìm thấy sản phẩm nào.',
+                toastCopied: 'Đã sao chép!',
+                toastNeedInfo: 'Vui lòng nhập Tên, SĐT và Địa chỉ giao hàng!',
+                toastOrderCopied: 'Đã copy đơn hàng! Đang mở ứng dụng...',
+                footerNote: 'Khu đô thị Mỹ Gia, Nha Trang • Hotline: 0905 746 532'
+            },
+            ru: {
+                deliveryBanner: 'Доставка по My Gia • Тел: 0905 746 532',
+                shareShort: 'Поделиться',
+                searchPlaceholder: 'Поиск товаров (сыр, масло, гречка...)',
+                catAll: 'Все',
+                catCold: 'Охлаждённое / Заморозка',
+                catDry: 'Русские продукты / Бакалея',
+                catDrink: 'Напитки',
+                cartLabel: 'Корзина и доставка',
+                checkoutBtn: 'Оформить',
+                modalTitle: 'Корзина и оплата',
+                orderItems: 'Выбранные товары',
+                clearCart: 'Очистить',
+                totalLabel: 'Итого:',
+                deliveryInfo: 'Данные для доставки',
+                labelName: 'Ваше имя *',
+                labelPhone: 'Телефон *',
+                labelAddress: 'Адрес (Пакет / Дом в My Gia) *',
+                labelNote: 'Комментарий к заказу',
+                paymentTitle: 'Оплата переводом (VietQR)',
+                copyStk: 'Копировать номер',
+                sendZalo: 'Отправить в Zalo',
+                sendTele: 'В Telegram',
+                copyOrder: 'Скопировать заказ',
+                shareTitle: 'Поделиться приложением',
+                shareDesc: 'Скопируйте сообщение для отправки в чат жителей My Gia:',
+                copyShare: 'Скопировать сообщение и ссылку',
+                addBtn: 'В корзину',
+                emptySearch: 'Товары не найдены.',
+                toastCopied: 'Скопировано!',
+                toastNeedInfo: 'Пожалуйста, укажите имя, телефон и адрес!',
+                toastOrderCopied: 'Заказ скопирован! Открываем чат...',
+                footerNote: 'Район Mỹ Gia, Нячанг • Тел: 0905 746 532'
+            },
+            en: {
+                deliveryBanner: 'Delivery in My Gia • Hotline: 0905 746 532',
+                shareShort: 'Share',
+                searchPlaceholder: 'Search products (cheese, butter, buckwheat...)',
+                catAll: 'All',
+                catCold: 'Chilled & Frozen',
+                catDry: 'Russian Food & Pantry',
+                catDrink: 'Drinks & Essentials',
+                cartLabel: 'View cart & checkout',
+                checkoutBtn: 'Order',
+                modalTitle: 'Cart & Checkout',
+                orderItems: 'Selected items',
+                clearCart: 'Clear',
+                totalLabel: 'Total:',
+                deliveryInfo: 'Delivery Details',
+                labelName: 'Your Name *',
+                labelPhone: 'Phone Number *',
+                labelAddress: 'Address (Package / House in My Gia) *',
+                labelNote: 'Delivery Note',
+                paymentTitle: 'Bank Transfer (VietQR)',
+                copyStk: 'Copy Account',
+                sendZalo: 'Send via Zalo',
+                sendTele: 'Send Telegram',
+                copyOrder: 'Copy Order Text',
+                shareTitle: 'Share Mini App',
+                shareDesc: 'Copy this message to share in My Gia Zalo / Telegram groups:',
+                copyShare: 'Copy Message & Link',
+                addBtn: 'Add',
+                emptySearch: 'No products found.',
+                toastCopied: 'Copied!',
+                toastNeedInfo: 'Please fill in Name, Phone, and Address!',
+                toastOrderCopied: 'Order copied! Opening chat...',
+                footerNote: 'My Gia Urban Area, Nha Trang • 0905 746 532'
+            }
+        };
+
+        // Dữ liệu sản phẩm thực tế của Tạp Hóa Mỹ Gia / Salem Store
+        const PRODUCTS = [
+            {
+                id: 'p1', cat: 'cold', price: 85000, emoji: '🧀', badgeColor: 'bg-sky-100 text-sky-800',
+                name: { vi: 'Phô mai Emmental bào sợi Bottega Zelachi 150g', ru: 'Сыр Эмменталь тёртый Bottega Zelachi 150г', en: 'Bottega Zelachi Shredded Emmental 150g' },
+                unit: { vi: 'Gói', ru: 'Уп.', en: 'Pack' }
+            },
+            {
+                id: 'p2', cat: 'cold', price: 70000, emoji: '🧈', badgeColor: 'bg-sky-100 text-sky-800',
+                name: { vi: 'Bơ lạt tự nhiên TH true BUTTER 180g', ru: 'Сливочное масло несолёное TH true BUTTER 180г', en: 'TH true BUTTER Unsalted 180g' },
+                unit: { vi: 'Hộp', ru: 'Пачка', en: 'Block' }
+            },
+            {
+                id: 'p3', cat: 'cold', price: 120000, emoji: '🧈', badgeColor: 'bg-sky-100 text-sky-800',
+                name: { vi: 'Bơ mặn Anchor Pure New Zealand 200g', ru: 'Сливочное масло солёное Anchor NZ 200г', en: 'Anchor Salted Butter NZ 200g' },
+                unit: { vi: 'Hộp', ru: 'Пачка', en: 'Block' }
+            },
+            {
+                id: 'p4', cat: 'cold', price: 78000, emoji: '🍨', badgeColor: 'bg-sky-100 text-sky-800',
+                name: { vi: 'Kem Celano Sô cô la hạt sô cô la', ru: 'Мороженое Celano Шоколадное с крошкой', en: 'Celano Chocolate Chip Ice Cream' },
+                unit: { vi: 'Hộp', ru: 'Стакан', en: 'Tub' }
+            },
+            {
+                id: 'p5', cat: 'cold', price: 125000, emoji: '🫛', badgeColor: 'bg-sky-100 text-sky-800',
+                name: { vi: 'Đậu Hà Lan Đông Lạnh Bonduelle 400g', ru: 'Зелёный горошек заморож. Bonduelle 400г', en: 'Bonduelle Frozen Garden Peas 400g' },
+                unit: { vi: 'Gói', ru: 'Пакет', en: 'Pack' }
+            },
+            {
+                id: 'p6', cat: 'dry', price: 85000, emoji: '🌾', badgeColor: 'bg-amber-100 text-amber-800',
+                name: { vi: 'Hạt Kiều Mạch Goodwill 800g', ru: 'Гречка ядрица Goodwill 800г', en: 'Goodwill Roasted Buckwheat 800g' },
+                unit: { vi: 'Gói', ru: 'Пакет', en: 'Pack' }
+            },
+            {
+                id: 'p7', cat: 'dry', price: 110000, emoji: '🌾', badgeColor: 'bg-amber-100 text-amber-800',
+                name: { vi: 'Hạt Kiều Mạch Uvelka 800g', ru: 'Гречка ядрица Uvelka 800г', en: 'Uvelka Roasted Buckwheat 800g' },
+                unit: { vi: 'Gói', ru: 'Пакет', en: 'Pack' }
+            },
+            {
+                id: 'p8', cat: 'dry', price: 62000, emoji: '🍝', badgeColor: 'bg-amber-100 text-amber-800',
+                name: { vi: 'Mì Ý Kiều Mạch Makfa 500g', ru: 'Спагетти гречневые Makfa 500г', en: 'Makfa Buckwheat Spaghetti 500g' },
+                unit: { vi: 'Gói', ru: 'Пачка', en: 'Pack' }
+            },
+            {
+                id: 'p9', cat: 'dry', price: 38000, emoji: '🥫', badgeColor: 'bg-amber-100 text-amber-800',
+                name: { vi: 'Đậu Hà Lan đóng hộp Contel 400g', ru: 'Зелёный горошек консерв. Contel 400г', en: 'Contel Canned Sweet Peas 400g' },
+                unit: { vi: 'Lon', ru: 'Банка', en: 'Can' }
+            },
+            {
+                id: 'p10', cat: 'drink', price: 15000, emoji: '🧋', badgeColor: 'bg-emerald-100 text-emerald-800',
+                name: { vi: 'Trà sữa Mr. Brown', ru: 'Чай с молоком Mr. Brown', en: 'Mr. Brown Milk Tea' },
+                unit: { vi: 'Lon/Chai', ru: 'Банка', en: 'Can' }
+            }
+        ];
+
+        let currentLang = 'vi';
+        let currentCat = 'all';
+        let cart = {}; // { productId: qty }
+
+        const formatVND = (num) => new Intl.NumberFormat('vi-VN').format(num) + 'đ';
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-text').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2400);
+        }
+
+        function setLanguage(lang) {
+            currentLang = lang;
+            ['vi', 'ru', 'en'].forEach(l => {
+                const btn = document.getElementById(`lang-${l}`);
+                if (l === lang) {
+                    btn.className = 'px-2 py-1 rounded-lg text-xs font-bold transition bg-white text-forest-800';
+                } else {
+                    btn.className = 'px-2 py-1 rounded-lg text-xs font-bold transition text-forest-100';
+                }
+            });
+
+            const t = I18N[lang];
+            document.getElementById('i18n-delivery-banner').textContent = t.deliveryBanner;
+            document.getElementById('i18n-share-short').textContent = t.shareShort;
+            document.getElementById('search-input').placeholder = t.searchPlaceholder;
+            document.getElementById('i18n-cart-label').textContent = t.cartLabel;
+            document.getElementById('i18n-checkout-btn').textContent = t.checkoutBtn;
+            document.getElementById('i18n-modal-title').textContent = t.modalTitle;
+            document.getElementById('i18n-order-items').textContent = t.orderItems;
+            document.getElementById('i18n-clear-cart').textContent = t.clearCart;
+            document.getElementById('i18n-total-label').textContent = t.totalLabel;
+            document.getElementById('i18n-delivery-info').textContent = t.deliveryInfo;
+            document.getElementById('i18n-label-name').textContent = t.labelName;
+            document.getElementById('i18n-label-phone').textContent = t.labelPhone;
+            document.getElementById('i18n-label-address').textContent = t.labelAddress;
+            document.getElementById('i18n-label-note').textContent = t.labelNote;
+            document.getElementById('i18n-payment-title').textContent = t.paymentTitle;
+            document.getElementById('i18n-copy-stk').textContent = t.copyStk;
+            document.getElementById('i18n-send-zalo').textContent = t.sendZalo;
+            document.getElementById('i18n-send-tele').textContent = t.sendTele;
+            document.getElementById('i18n-copy-order').textContent = t.copyOrder;
+            document.getElementById('i18n-share-title').textContent = t.shareTitle;
+            document.getElementById('i18n-share-desc').textContent = t.shareDesc;
+            document.getElementById('i18n-copy-share').textContent = t.copyShare;
+            document.getElementById('i18n-footer-note').textContent = t.footerNote;
+
+            renderCategories();
+            renderProducts();
+            updateCartUI();
+        }
+
+        function renderCategories() {
+            const t = I18N[currentLang];
+            const cats = [
+                { id: 'all', label: t.catAll },
+                { id: 'cold', label: '❄️ ' + t.catCold },
+                { id: 'dry', label: '🌾 ' + t.catDry },
+                { id: 'drink', label: '🧋 ' + t.catDrink }
+            ];
+
+            document.getElementById('category-tabs').innerHTML = cats.map(c => {
+                const active = currentCat === c.id;
+                return `
+                    <button 
+                        onclick="selectCategory('${c.id}')"
+                        class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition shadow-xs ${active ? 'bg-forest-600 text-white' : 'bg-white text-slate-700 border border-slate-200 hover:bg-forest-50'}"
+                    >
+                        ${c.label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectCategory(catId) {
+            currentCat = catId;
+            renderCategories();
+            renderProducts();
+        }
+
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            document.getElementById('btn-clear-search').classList.toggle('hidden', !query);
+            const t = I18N[currentLang];
+
+            const filtered = PRODUCTS.filter(p => {
+                const matchCat = currentCat === 'all' || p.cat === currentCat;
+                const matchText = !query || p.name.vi.toLowerCase().includes(query) || p.name.ru.toLowerCase().includes(query) || p.name.en.toLowerCase().includes(query);
+                return matchCat && matchText;
+            });
+
+            const grid = document.getElementById('product-grid');
+            if (filtered.length === 0) {
+                grid.innerHTML = `<div class="col-span-2 bg-white rounded-2xl p-8 text-center text-sm text-slate-500 border border-slate-200">${t.emptySearch}</div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(p => {
+                const qty = cart[p.id] || 0;
+                return `
+                    <div class="bg-white rounded-2xl p-3 border border-slate-200 shadow-xs flex flex-col justify-between gap-2.5">
+                        <div>
+                            <div class="flex items-start justify-between gap-1 mb-2">
+                                <div class="w-11 h-11 rounded-2xl bg-forest-50 flex items-center justify-center text-2xl">${p.emoji}</div>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${p.badgeColor}">${p.unit[currentLang]}</span>
+                            </div>
+                            <h3 class="font-bold text-slate-800 text-xs sm:text-sm leading-snug line-clamp-2 min-h-[2.5em]">${p.name[currentLang]}</h3>
+                            <p class="font-extrabold text-forest-700 text-sm sm:text-base mt-1">${formatVND(p.price)}</p>
+                        </div>
+
+                        ${qty === 0 ? `
+                            <button onclick="changeQty('${p.id}', 1)" class="w-full py-2 bg-forest-50 hover:bg-forest-600 text-forest-700 hover:text-white font-bold text-xs rounded-xl border border-forest-200 transition flex items-center justify-center gap-1">
+                                <i data-lucide="plus" class="w-3.5 h-3.5"></i> ${t.addBtn}
+                            </button>
+                        ` : `
+                            <div class="flex items-center justify-between bg-forest-600 text-white rounded-xl p-1">
+                                <button onclick="changeQty('${p.id}', -1)" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white/20 hover:bg-white/30 font-bold text-base">-</button>
+                                <span class="font-extrabold text-sm">${qty}</span>
+                                <button onclick="changeQty('${p.id}', 1)" class="w-7 h-7 flex items-center justify-center rounded-lg bg-white/20 hover:bg-white/30 font-bold text-base">+</button>
+                            </div>
+                        `}
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        function changeQty(productId, delta) {
+            const next = (cart[productId] || 0) + delta;
+            if (next <= 0) {
+                delete cart[productId];
+            } else {
+                cart[productId] = next;
+            }
+            renderProducts();
+            updateCartUI();
+        }
+
+        function clearCart() {
+            cart = {};
+            renderProducts();
+            updateCartUI();
+            closeCheckoutModal();
+        }
+
+        function getCartSummary() {
+            let totalQty = 0;
+            let totalAmount = 0;
+            const items = [];
+            for (const [id, qty] of Object.entries(cart)) {
+                const p = PRODUCTS.find(x => x.id === id);
+                if (p && qty > 0) {
+                    totalQty += qty;
+                    totalAmount += p.price * qty;
+                    items.push({ product: p, qty, subtotal: p.price * qty });
+                }
+            }
+            return { items, totalQty, totalAmount };
+        }
+
+        function updateCartUI() {
+            const { items, totalQty, totalAmount } = getCartSummary();
+            const bar = document.getElementById('floating-cart-bar');
+            bar.classList.toggle('hidden', totalQty === 0);
+
+            document.getElementById('cart-bar-count').textContent = totalQty;
+            document.getElementById('cart-bar-total').textContent = formatVND(totalAmount);
+            document.getElementById('modal-cart-total').textContent = formatVND(totalAmount);
+
+            // Cập nhật mã VietQR động theo tổng tiền
+            const qrImg = document.getElementById('vietqr-img');
+            qrImg.src = `https://img.vietqr.io/image/VCB-1014399712-compact2.png?amount=${totalAmount}&addInfo=${encodeURIComponent('SALEM STORE MY GIA')}&accountName=${encodeURIComponent('NGO NGOC KHANH TRAN')}`;
+
+            const modalList = document.getElementById('modal-cart-items');
+            modalList.innerHTML = items.map(item => `
+                <div class="pt-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0 flex-1">
+                        <p class="font-bold text-xs text-slate-800 truncate">${item.product.name[currentLang]}</p>
+                        <p class="text-[11px] text-slate-500">${formatVND(item.product.price)} x ${item.qty} = <strong class="text-forest-700">${formatVND(item.subtotal)}</strong></p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0 bg-slate-100 rounded-lg p-0.5">
+                        <button onclick="changeQty('${item.product.id}', -1)" class="w-6 h-6 bg-white rounded-md font-bold text-sm shadow-xs">-</button>
+                        <span class="w-5 text-center font-bold text-xs">${item.qty}</span>
+                        <button onclick="changeQty('${item.product.id}', 1)" class="w-6 h-6 bg-forest-600 text-white rounded-md font-bold text-sm">+</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openCheckoutModal() {
+            updateCartUI();
+            document.getElementById('checkout-modal').classList.remove('hidden');
+        }
+
+        function closeCheckoutModal() {
+            document.getElementById('checkout-modal').classList.add('hidden');
+        }
+
+        // Copy văn bản an toàn trong mọi trình duyệt / iframe
+        function fallbackCopyText(text) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+            } catch (err) {
+                console.error('Copy failed:', err);
+            }
+            document.body.removeChild(ta);
+        }
+
+        function copyText(text) {
+            fallbackCopyText(text);
+            showToast(I18N[currentLang].toastCopied);
+        }
+
+        function sendOrder(channel) {
+            const { items, totalAmount } = getCartSummary();
+            const name = document.getElementById('cust-name').value.trim();
+            const phone = document.getElementById('cust-phone').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+            const note = document.getElementById('cust-note').value.trim();
+
+            if (!name || !phone || !address) {
+                showToast(I18N[currentLang].toastNeedInfo);
+                return;
+            }
+
+            let lines = [
+                '🛒 ĐƠN HÀNG MỚI - TẠP HÓA MỸ GIA / SALEM STORE',
+                `👤 Khách hàng: ${name}`,
+                `📞 SĐT: ${phone}`,
+                `📍 Địa chỉ: ${address}`
+            ];
+            if (note) lines.push(`📝 Ghi chú: ${note}`);
+            lines.push('---------------------------');
+            items.forEach(i => {
+                lines.push(`• ${i.product.name.vi} (${i.qty} x ${formatVND(i.product.price)}) = ${formatVND(i.subtotal)}`);
+            });
+            lines.push('---------------------------');
+            lines.push(`💰 TỔNG CỘNG: ${formatVND(totalAmount)}`);
+            lines.push('🏦 Vietcombank: 1014399712 - NGO NGOC KHANH TRAN');
+
+            const orderText = lines.join('\n');
+            fallbackCopyText(orderText);
+
+            if (channel === 'zalo') {
+                showToast(I18N[currentLang].toastOrderCopied);
+                window.open('https://zalo.me/0905746532', '_blank');
+            } else if (channel === 'telegram') {
+                showToast(I18N[currentLang].toastOrderCopied);
+                window.open(`https://t.me/share/url?url=${encodeURIComponent(window.location.href)}&text=${encodeURIComponent(orderText)}`, '_blank');
+            } else {
+                showToast(I18N[currentLang].toastCopied);
+            }
+        }
+
+        function openShareModal() {
+            const url = window.location.href.startsWith('http') ? window.location.href : '[Dán link Mini App tại đây]';
+            const msg = `🛒 Tạp Hóa Mỹ Gia / Salem Store — Đặt hàng giao tận nơi KĐT Mỹ Gia!\n` +
+                        `Đầy đủ đồ mát, bơ phô mai nhập khẩu, kiều mạch Nga, đậu Hà Lan Bonduelle/Contel & đồ uống.\n\n` +
+                        `🛒 Добро пожаловать в Salem Store (My Gia)!\n` +
+                        `Доставка продуктов: гречка, горошек, сыр, масло.\n\n` +
+                        `📲 Xem hàng & đặt ngay: ${url}\n📞 Hotline / Zalo: 0905 746 532`;
+            document.getElementById('share-message-box').value = msg;
+            document.getElementById('share-modal').classList.remove('hidden');
+        }
+
+        function closeShareModal() {
+            document.getElementById('share-modal').classList.add('hidden');
+        }
+
+        function copyShareMessage() {
+            const msg = document.getElementById('share-message-box').value;
+            fallbackCopyText(msg);
+            showToast(I18N[currentLang].toastCopied);
+        }
+
+        // Khởi chạy ứng dụng
+        window.onload = function() {
+            setLanguage('vi');
+            lucide.createIcons();
+        };
+    </script>
+</body>
+</html>
